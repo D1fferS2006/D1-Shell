@@ -1,0 +1,14 @@
+{
+  "uuid": "d1-shell@d1ffers",
+  "name": "D1-Shell",
+  "description": "My custom GNOME desktop: transparent panel with rounded islands, look-only workspace dots, a Keep Awake tile, a pinned corner window for D1-AI's Chrome tabs, offline voice typing (Super+V), and system info (CPU temperature, RAM, disk) in the panel.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "version": 14,
+  "settings-schema": "org.gnome.shell.extensions.d1-shell"
+}

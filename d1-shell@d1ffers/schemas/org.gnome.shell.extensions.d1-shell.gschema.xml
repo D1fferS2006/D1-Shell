@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <!-- Main.wm.addKeybinding() needs a real GSettings key of type 'as'; there is
+       no way to register a shortcut from an extension without one. -->
+  <schema id="org.gnome.shell.extensions.d1-shell"
+          path="/org/gnome/shell/extensions/d1-shell/">
+    <key name="open-ai-popup" type="as">
+      <default><![CDATA[['<Super>c']]]></default>
+      <summary>Open the D1-AI popup</summary>
+      <description>
+        Chosen 2026-09-22 for one-handed reach from Super and for its harmless
+        slip: the neighbouring keys map to Ctrl+X (cut) and Ctrl+Z (undo),
+        while a miss here is only Ctrl+C.
+      </description>
+    </key>
+    <key name="open-shortcuts" type="as">
+      <default><![CDATA[['<Super>slash']]]></default>
+      <summary>Open the shortcuts panel</summary>
+      <description>
+        Chosen 2026-10-10: free on this machine, and / shares its key with ?,
+        the usual "help" key. The dots open the same panel.
+      </description>
+    </key>
+    <key name="voice-typing" type="as">
+      <default><![CDATA[['<Super>v']]]></default>
+      <summary>Start / stop voice typing</summary>
+      <description>
+        Chosen 2026-11-01: press to start, press again to stop. Takes over GNOME's
+        own Super+V (notification list), which must be freed:
+        org.gnome.shell.keybindings toggle-message-tray -> ['&lt;Super&gt;m'].
+      </description>
+    </key>
+  </schema>
+</schemalist>

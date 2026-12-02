@@ -1,0 +1,340 @@
+/* D1-Shell — transparent top panel with rounded "island" backgrounds.
+ *
+ * These are the only knobs for the look. Tweak, save, then reload the shell
+ * (log out / back in on Wayland) to see changes. Notes inline.
+ */
+
+/* 1. Remove the panel's own background so the bar is fully see-through.
+ *    (#panel + our class beats the theme's plain #panel rule.) */
+#panel.d1-panel {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* 2. Each panel group becomes a translucent rounded "island".
+ *    - background-color alpha  -> how see-through the pill is (0 = invisible, 1 = solid)
+ *    - border-radius           -> how round the corners are
+ *    - margin                  -> the floating gap (top/bottom  left/right) */
+.d1-island {
+    background-color: rgba(0, 0, 0, 0.45);
+    border-radius: 14px;
+    margin: 4px 6px;
+}
+
+/* 3. Round the hover/click highlight too, so it stays inside the island
+ *    instead of poking out as a rectangle at the rounded corners. */
+.d1-island .panel-button:hover,
+.d1-island .panel-button:active,
+.d1-island .panel-button:checked {
+    border-radius: 12px;
+}
+
+/* ===================================================================== */
+/* Feature #5 — the D1-AI window.                                         */
+/*                                                                        */
+/* Shape and layout chosen by the user from rendered mock-ups 2026-09-22:  */
+/* a CENTRED dialog, "transcript" design — no bubbles, full-width bands,   */
+/* questions tinted so a long thread stays scannable. Full width is what   */
+/* a code answer needs, and this view carries a lot of them.               */
+/*                                                                        */
+/* Sizes are fixed rather than content-driven: a window that resizes with  */
+/* the longest line jumps around as tokens stream in.                      */
+/* ===================================================================== */
+
+.d1ai-item {
+    padding: 0;
+}
+
+/* Shape F, chosen from eight rendered proportions 2026-09-22: 700 x 900.
+   Wide enough that code stops wrapping awkwardly (~80 chars), tall enough for a
+   real back-and-forth (~7 turns), and still clearly a panel dropdown. On a
+   2560x1440 screen that is under a fifth of the desktop, and height is the
+   cheap axis here — the earlier 400 and 620 both ran out of history first.
+   It stays a dropdown under the top-right button; the centred dialog was built
+   and reversed. */
+.d1ai-root {
+    width: 700px;
+    spacing: 0;
+}
+
+/* --- header ---------------------------------------------------------- */
+.d1ai-hd {
+    spacing: 9px;
+    padding: 12px 16px 11px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+.d1ai-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background-color: #8a8a8a;
+}
+.d1ai-led-on  { background-color: #8ff0a4; }
+.d1ai-led-off { background-color: #8a8a8a; }
+
+.d1ai-title { font-weight: bold; font-size: 1.0em; }
+
+.d1ai-chip {
+    font-family: monospace;
+    font-size: 0.72em;
+    color: #c6c6c6;
+    background-color: rgba(255, 255, 255, 0.07);
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+/* Track width MUST match BAR_W in aichat.js — the fill is sized with
+   set_width() on the actor, not by CSS, because CSS width was overridden. */
+.d1ai-bar {
+    width: 90px;
+    height: 4px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.d1ai-bar-fill {
+    height: 4px;
+    border-radius: 99px;
+    background-color: #8ff0a4;
+}
+.d1ai-bar-warm { background-color: #f8e45c; }
+.d1ai-bar-hot  { background-color: #f66151; }
+
+.d1ai-clear {
+    font-size: 0.75em;
+    color: #c6c6c6;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+.d1ai-clear:hover { background-color: rgba(255, 255, 255, 0.14); }
+/* Armed = the next press deletes. The conversation is shared with `ai chat`. */
+.d1ai-clear-armed {
+    background-color: rgba(246, 97, 81, 0.22);
+    color: #f66151;
+}
+
+/* --- the transcript --------------------------------------------------- */
+/* 900 total minus the header (~42) and the footer (~58). The slash list only
+   appears while a / command is being typed, and overlays nothing. */
+.d1ai-scroll {
+    height: 800px;
+}
+.d1ai-conv { spacing: 0; }
+
+/* A band, not a bubble: full width, so code gets all of it. */
+.d1ai-turn {
+    padding: 11px 18px;
+    spacing: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+/* The tint is what makes a long thread scannable — questions read as dividers. */
+.d1ai-q { background-color: rgba(120, 174, 237, 0.06); }
+
+.d1ai-lbl {
+    font-size: 0.66em;
+    font-weight: bold;
+    color: #8a8a8a;
+}
+.d1ai-lbl-q { color: #78aeed; }
+.d1ai-lbl-a { color: #8ff0a4; }
+
+.d1ai-body { spacing: 6px; }
+.d1ai-text { font-size: 0.92em; color: #c6c6c6; }
+.d1ai-q .d1ai-text { color: #ffffff; }
+
+.d1ai-code {
+    font-family: monospace;
+    font-size: 0.82em;
+    background-color: rgba(0, 0, 0, 0.34);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: #e8e8e8;
+}
+
+/* Tool steps and errors share this band. */
+.d1ai-steps { padding: 7px 18px; }
+.d1ai-step {
+    font-family: monospace;
+    font-size: 0.74em;
+    color: #8a8a8a;
+}
+
+.d1ai-empty {
+    spacing: 6px;
+    padding: 90px 24px;
+}
+.d1ai-empty-big { font-size: 1.0em; font-weight: bold; color: #c8c8c8; }
+.d1ai-empty-hint { font-size: 0.82em; color: #8a8a8a; }
+
+.d1ai-start {
+    background-color: #78aeed;
+    color: #11243a;
+    font-weight: bold;
+    font-size: 0.85em;
+    padding: 7px 18px;
+    border-radius: 7px;
+    margin-top: 14px;
+}
+.d1ai-start:hover { background-color: #92bdf1; }
+.d1ai-start:insensitive { background-color: rgba(255,255,255,0.12); color: #8a8a8a; }
+
+/* --- the served /command list ---------------------------------------- */
+.d1ai-slash {
+    spacing: 1px;
+    padding: 5px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.d1ai-cmd { spacing: 11px; padding: 3px 6px; }
+.d1ai-cmd-name { font-family: monospace; font-size: 0.82em; color: #78aeed; width: 64px; }
+.d1ai-cmd-help { font-size: 0.78em; color: #8a8a8a; }
+
+/* --- footer ----------------------------------------------------------- */
+.d1ai-foot {
+    spacing: 9px;
+    padding: 11px 14px 14px 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.d1ai-entry { font-size: 0.92em; padding: 8px 12px; }
+
+/* Stop is only ever visible while a reply is streaming — shown on send, hidden
+   again on done, error or cancel. It is a BUTTON rather than a key because in a
+   dropdown GNOME owns Esc and closes the menu before we ever see it. Closing
+   does NOT cancel: the reply finishes and lands in the shared conversation. */
+.d1ai-stop {
+    font-size: 0.8em;
+    font-weight: bold;
+    color: #f66151;
+    background-color: rgba(246, 97, 81, 0.18);
+    padding: 7px 14px;
+    border-radius: 7px;
+}
+.d1ai-stop:hover { background-color: rgba(246, 97, 81, 0.30); }
+
+.d1ai-send {
+    font-size: 0.8em;
+    font-weight: bold;
+    color: #11243a;
+    background-color: #78aeed;
+    padding: 7px 14px;
+    border-radius: 7px;
+}
+.d1ai-send:hover { background-color: #92bdf1; }
+.d1ai-send:insensitive { background-color: rgba(255,255,255,0.12); color: #8a8a8a; }
+
+/* ===================================================================== */
+/* Feature #7 — the shortcuts panel (shortcutpanel.js). Layout "C1",      */
+/* styled "N1" (2026-10-10): no lines, no footer, space separates.        */
+/* Fixed size so the panel doesn't jump when switching topics.            */
+/* ===================================================================== */
+
+/* Our layout sits directly in the menu's content box (no menu item), so this
+   is the only padding around it. */
+.d1sc-menu .popup-menu-content {
+    padding: 10px;
+    border-radius: 16px;
+}
+.d1sc-root {
+    spacing: 0;     /* width is set in shortcutpanel.js — CSS width was ignored */
+}
+.d1sc-body {
+    spacing: 10px;
+}
+
+/* --- topics down the left ------------------------------------------- */
+.d1sc-side {
+    spacing: 2px;   /* width is set in shortcutpanel.js */
+}
+.d1sc-topic {
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: #9a9aa6;
+}
+.d1sc-topic:hover { background-color: rgba(255, 255, 255, 0.06); }
+.d1sc-topic:focus { box-shadow: inset 0 0 0 2px rgba(120, 174, 237, 0.6); }
+.d1sc-topic:checked {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #e8e8ec;
+    font-weight: bold;
+}
+.d1sc-topic-name { font-size: 0.95em; }
+.d1sc-topic-tag {
+    font-size: 0.7em;
+    font-weight: normal;
+    color: #78aeed;
+}
+
+/* --- the chosen topic ------------------------------------------------ */
+.d1sc-rows { spacing: 0; }
+.d1sc-row {
+    padding: 6px 10px;
+    spacing: 12px;
+    border-radius: 8px;
+}
+.d1sc-label { font-size: 0.95em; }
+.d1sc-keys { spacing: 3px; }
+.d1sc-cap {
+    font-size: 0.8em;
+    font-weight: bold;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.d1sc-code {
+    font-family: monospace;
+    font-size: 0.8em;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.d1sc-or {
+    font-size: 0.75em;
+    color: #9a9aa6;
+    padding: 0 3px;
+}
+.d1sc-empty {
+    padding: 14px 10px;
+    color: #9a9aa6;
+    font-size: 0.9em;
+}
+
+/* ---- Voice typing (voice.js, 2026-11-02) ---------------------------------
+ * The dot's size is set from code (CSS width/height on St boxes is ignored). */
+.d1-voice-dot {
+    border-radius: 5px;
+    background-color: #e01b24;
+    margin: 0 4px;
+}
+.d1-voice-dot.d1-voice-loading {
+    background-color: #9a9996;
+}
+.d1-voice-bubble {
+    background-color: rgba(0, 0, 0, 0.78);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 14px;
+}
+
+/* ===================================================================== */
+/* Feature #9 — system info (2026-11-02). Panel style "A" (icon + number), */
+/* dropdown "B" (four big-number tiles), picked from rendered mock-ups.    */
+/* Warning colours: amber / red, set by sysinfo.js from the limits in      */
+/* sysinfodata.js. Widths are set from code, not here.                    */
+/* ===================================================================== */
+.d1-sysinfo-box { spacing: 10px; }
+.d1-sysinfo-item { spacing: 4px; font-feature-settings: "tnum"; }
+.d1-sysinfo-warn { color: #f8c35c; }
+.d1-sysinfo-hot { color: #ff6b6b; }
+
+.d1-sysinfo-root { spacing: 8px; padding: 2px 4px; }
+.d1-sysinfo-head,
+.d1-sysinfo-foot { font-size: 0.82em; color: #9a9aa2; }
+.d1-sysinfo-row { spacing: 8px; }
+.d1-sysinfo-tile {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 10px;
+    spacing: 2px;
+}
+.d1-sysinfo-key { spacing: 6px; font-size: 0.85em; color: #9a9aa2; }
+.d1-sysinfo-big { font-size: 26px; font-weight: bold; font-feature-settings: "tnum"; }
+.d1-sysinfo-small { font-size: 0.78em; color: #9a9aa2; }
